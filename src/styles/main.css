@@ -109,6 +109,11 @@
     @apply border-border box-border;
   }
 
+  html {
+    background-size: 50px 50px;
+    background-image: radial-gradient(circle, var(--primary) .5px, var(--background) 1px);
+  }
+
   body {
     @apply bg-background text-foreground font-mono antialiased;
   }
