@@ -1,13 +1,8 @@
-import { getCollection } from 'astro:content';
+import { getFeedItems } from '@/lib/feed-items';
 import type { APIContext } from 'astro';
 
 export async function GET(context: APIContext) {
-  const posts = await getCollection('blog');
-  const articles = await getCollection('articles');
-
-  const allContent = [...posts, ...articles].sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-  );
+  const items = await getFeedItems();
 
   const siteUrl = context.site?.toString() ?? 'https://cocoweb.fr';
 
@@ -15,24 +10,22 @@ export async function GET(context: APIContext) {
     version: 'https://jsonfeed.org/version/1.1',
     title: 'Cocoweb',
     home_page_url: siteUrl,
-    feed_url: `${siteUrl}/feed/feed.json`,
+    feed_url: new URL('/feed/feed.json', siteUrl).href,
     description: 'Voici mon blog où je poste ma veille technologique.',
     language: 'fr',
     authors: [
       {
         name: 'Corentin Marzin',
-        url: `${siteUrl}/about/`,
+        url: new URL('/about/', siteUrl).href,
       },
     ],
-    items: allContent.map((item) => {
-      const isArticle = articles.some((a) => a.id === item.id);
-      const basePath = isArticle ? '/articles/' : '/blog/';
-      const url = `${siteUrl}${basePath}${item.id}/`;
-
+    items: items.map(({ item, path, legacyPath }) => {
       return {
-        id: url,
-        url: url,
+        // Keep identifiers already seen by subscribers, even though URLs change.
+        id: `${siteUrl}${legacyPath}`,
+        url: new URL(path, siteUrl).href,
         title: item.data.title,
+        content_text: item.data.description,
         summary: item.data.description,
         date_published: item.data.date.toISOString(),
         tags: item.data.tags,
