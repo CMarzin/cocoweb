@@ -1,0 +1,18 @@
+[
+  {"id":"piccalilli","name":"Piccalilli","url":"https://piccalil.li/articles.xml"},
+  {"id":"css-tricks","name":"CSS-Tricks","url":"https://css-tricks.com/feed/"},
+  {"id":"mdn","name":"MDN Blog","url":"https://developer.mozilla.org/en-US/blog/rss.xml"},
+  {"id":"web-dev","name":"web.dev","url":"https://web.dev/static/blog/feed.xml"},
+  {"id":"ahmad-shadeed","name":"Ahmad Shadeed","url":"https://ishadeed.com/feed.xml"},
+  {"id":"joshs-blog","name":"Josh Comeau","url":"https://www.joshwcomeau.com/rss.xml"},
+  {"id":"stefan-judis","name":"Stefan Judis","url":"https://www.stefanjudis.com/rss.xml"},
+  {"id":"jim-nielsen","name":"Jim Nielsen","url":"https://blog.jim-nielsen.com/feed.xml"},
+  {"id":"vue","name":"The Vue Point","url":"https://blog.vuejs.org/feed.rss"},
+  {"id":"astro-blog","name":"The Astro Blog","url":"https://astro.build/rss.xml"},
+  {"id":"webkit","name":"WebKit","url":"https://webkit.org/feed/atom/"},
+  {"id":"antfu","name":"Anthony Fu","url":"https://antfu.me/feed.xml"},
+  {"id":"htmx","name":"htmx","url":"https://htmx.org/atom.xml"},
+  {"id":"smashing","name":"Smashing Magazine","url":"https://www.smashingmagazine.com/feed/"},
+  {"id":"cloudflare","name":"Cloudflare Blog","url":"https://blog.cloudflare.com/rss/"},
+  {"id":"stack-overflow","name":"Stack Overflow Blog","url":"https://stackoverflow.blog/feed/"}
+]

@@ -1,0 +1,101 @@
+---
+import type { Lang } from "@/i18n/utils";
+import snapshot from "@/data/reader-snapshot.json";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = lang === "fr" ? {
+  intro: "Les dernières publications d’une sélection de sources citées dans les Tips.",
+  refreshed: "Instantané du", search: "Rechercher", placeholder: "Titre, source ou mot-clé",
+  source: "Source", all: "Toutes les sources", unread: "Non lus uniquement",
+  read: "Lu", empty: "Aucun article ne correspond à ces filtres.",
+  opml: "Exporter le catalogue complet (OPML)", result: "Résultats :",
+  sources: "Sources de ce lecteur", stale: "Dernière copie disponible",
+  unavailable: "Indisponible", noDate: "Date inconnue",
+} : {
+  intro: "Recent posts from a selection of sources featured in the Tips.",
+  refreshed: "Snapshot from", search: "Search", placeholder: "Title, source, or keyword",
+  source: "Source", all: "All sources", unread: "Unread only",
+  read: "Read", empty: "No articles match these filters.",
+  opml: "Export the full catalogue (OPML)", result: "Results:",
+  sources: "Sources in this reader", stale: "Last available copy",
+  unavailable: "Unavailable", noDate: "No date",
+};
+
+const sources = [...snapshot.sources].sort((a, b) => a.name.localeCompare(b.name, lang));
+const articles = snapshot.sources
+  .flatMap((source) => source.entries.map((entry) => ({ ...entry, source })))
+  .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+const dateFormat = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" });
+---
+
+<section data-feed-reader class="space-y-5">
+  <header class="space-y-2">
+    <h1 class="font-display text-4xl text-foreground">RSS</h1>
+    <p>{t.intro}</p>
+    <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <span>{t.refreshed} <time datetime={snapshot.generatedAt}>{dateFormat.format(new Date(snapshot.generatedAt))}</time></span>
+      <a class="text-primary underline underline-offset-4" href="/reader/cocoweb-sources.opml" download>{t.opml}</a>
+    </div>
+  </header>
+
+  <div data-reader-controls hidden class="grid min-w-0 gap-3 border border-border p-3 sm:grid-cols-2">
+    <label class="grid gap-1 text-xs">
+      {t.search}
+      <input type="search" data-reader-search placeholder={t.placeholder} class="min-w-0 border border-border bg-background px-2 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-primary" />
+    </label>
+    <label class="grid gap-1 text-xs">
+      {t.source}
+      <select data-reader-source class="min-w-0 border border-border bg-background px-2 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-primary">
+        <option value="">{t.all}</option>
+        {sources.map((s) => <option value={s.id}>{s.name}</option>)}
+      </select>
+    </label>
+    <label class="flex items-center gap-2 text-xs">
+      <input type="checkbox" data-reader-unread class="accent-primary" />
+      {t.unread}
+    </label>
+    <p class="text-xs sm:text-right" role="status">{t.result} <span data-reader-count>{articles.length}</span></p>
+  </div>
+
+  <p data-reader-empty hidden={articles.length > 0} class="border border-border p-4 text-sm">{t.empty}</p>
+  <ol class="m-0 list-none divide-y divide-border border-y border-border p-0">
+    {articles.map((item) => (
+      <li data-entry-id={item.id} data-source-id={item.source.id} data-search={`${item.title} ${item.source.name} ${item.summary}`} class="grid min-w-0 gap-2 py-4">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <span class="text-primary">{item.source.name}</span>
+          {item.date ? <time datetime={item.date}>{dateFormat.format(new Date(item.date))}</time> : <span>{t.noDate}</span>}
+          {item.source.state === "stale" && <span>{t.stale}</span>}
+        </div>
+        <h2 class="m-0 break-words text-base leading-snug text-foreground">
+          <a data-article-link href={item.url} rel="noreferrer" class="hover:text-primary hover:underline underline-offset-4">{item.title}</a>
+        </h2>
+        {item.summary && <p class="m-0 break-words text-xs leading-relaxed text-muted-foreground">{item.summary}</p>}
+        <button data-reader-read hidden type="button" aria-pressed="false" aria-label={`${t.read} : ${item.title}`} class="justify-self-start cursor-pointer border border-border px-2 py-1 text-xs hover:border-primary aria-pressed:border-primary aria-pressed:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+          {t.read}
+        </button>
+      </li>
+    ))}
+  </ol>
+
+  <details class="border border-border p-3 text-xs">
+    <summary class="cursor-pointer text-foreground">{t.sources} ({sources.length})</summary>
+    <ul class="mt-2 grid gap-1">
+      {sources.map((s) => (
+        <li>
+          <a class="text-primary underline underline-offset-4" href={s.url} rel="noreferrer">{s.name}</a>
+          {s.state !== "ok" && <span> · {s.state === "stale" ? t.stale : t.unavailable}</span>}
+        </li>
+      ))}
+    </ul>
+  </details>
+</section>
+
+<style>
+  [data-feed-reader] [hidden] { display: none !important; }
+  [data-entry-id][data-read="true"] h2 { color: var(--muted-foreground); }
+</style>
+
+<script>
+  import "./feed-reader-client";
+</script>
