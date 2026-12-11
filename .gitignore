@@ -1,5 +1,8 @@
 _site/
 node_modules/
+.env
+.social-profile/
+.social-profile-firefox/
 .unlighthouse
 .nuxt/
 .pnpm-store/
@@ -7,3 +10,4 @@ dist/
 .astro/
 dist/
 .astro/*
+scripts/

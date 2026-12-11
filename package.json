@@ -8,7 +8,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "social": "node scripts/social.mjs"
+    "social": "node scripts/social.mjs",
+    "social:publish": "node scripts/publish-social.mjs",
+    "social:login": "node scripts/publish-social.mjs --login --headed"
   },
   "repository": {
     "type": "git",
@@ -31,6 +33,7 @@
   "devDependencies": {
     "@astrojs/mdx": "^8.1.6",
     "@tailwindcss/vite": "^4.3.3",
+    "playwright": "^1.65.1",
     "tailwindcss": "^4.3.3",
     "tailwindcss-animate": "^1.0.7"
   },
